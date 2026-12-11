@@ -80,6 +80,16 @@
           extraModules = [
           ];
         };
+	j4n9-boxes = mkHost {
+	hostname = "j4n9-boxes";
+	inherit system;
+	
+	users = [
+	./users/jj
+	];
+
+	extraModules = [];
       };
     };
+};
 }
