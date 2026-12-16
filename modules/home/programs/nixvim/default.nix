@@ -1,4 +1,5 @@
 { config
+, repoPaths
 , lib
 , pkgs
 , ...
@@ -73,6 +74,6 @@ in
       '';
     };
     home.file.".config/nvim/lua/custom".source =
-      config.lib.file.mkOutOfStoreSymlink "/etc/nixos/dots/nvim";
+      config.lib.file.mkOutOfStoreSymlink "${repoPaths.dots}/nvim";
   };
 }

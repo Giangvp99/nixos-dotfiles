@@ -3,7 +3,7 @@
 -- Hyprland Lua configuration entrypoint.
 -- Keep this file small. Actual configuration lives in modules.
 
-local config_dir = "/etc/nixos/dots/hypr"
+local config_dir = os.getenv("HYPR_CONFIG_DIR") or "/etc/nixos/dots/hypr"
 
 package.path = config_dir .. "/?.lua;" .. config_dir .. "/?/init.lua;" .. package.path
 

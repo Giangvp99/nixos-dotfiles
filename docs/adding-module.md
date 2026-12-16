@@ -105,3 +105,12 @@ nixosctl test
 [ ] Được import tường minh
 [ ] Check và test thành công
 ```
+
+## Dùng lại cấu hình chung
+
+- Nhận `pkgsUnstable` từ tham số module khi cần package unstable. Ví dụ
+  `lib.mkPackageOption pkgsUnstable "codex" { }`. Chỉ import unstable trong mk-host.
+- Kiểm tra package mà module Home Manager đã cài trước khi thêm vào home.packages.
+  Giữ dependency riêng của script trong runtimeInputs.
+- Dùng `config.my.paths.repository` trên NixOS và `repoPaths.dots` trong Home Manager
+  cho các liên kết tới file có thể chỉnh trực tiếp.

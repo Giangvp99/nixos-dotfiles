@@ -117,3 +117,31 @@ Host và module phải được khai báo tường minh. Không dùng `builtins.
 - Không dùng `mkForce` để che xung đột chưa hiểu.
 - `system.stateVersion` chỉ đặt trong host.
 - `home.stateVersion` chỉ đặt trong user home.
+
+## Đường dẫn và ứng dụng Hyprland
+
+Đổi vị trí checkout bằng cách đặt `my.paths.repository = "/srv/nixos";`
+trong cấu hình host. Dùng đường dẫn tuyệt đối, không thêm dấu / cuối.
+Đảm bảo checkout đã có ở vị trí mới trước khi kích hoạt. Nix suy ra
+`my.paths.dots` và chuyển cả hai đường dẫn tới Home Manager qua `repoPaths`.
+Kiểm tra lại các override riêng của `flakeDirectory` nếu có.
+Trên Boxes, backup và các mẫu loại trừ cũng chuyển theo đường dẫn mới.
+
+Đặt lệnh mở ứng dụng trong profile Home Manager hoặc cấu hình người dùng.
+Ví dụ sau giả định các lệnh đã được cài đặt.
+
+```nix
+my.desktop.hyprland = {
+  terminal = "alacritty";
+  fileManager = "dolphin";
+  browser = "brave";
+};
+```
+
+Fuzzel dùng cùng terminal. Cửa sổ terminal nổi vẫn dùng tùy chọn riêng của
+Kitty. Trình duyệt mặc định của hệ thống do module Brave quản lý.
+
+Sau khi kích hoạt thay đổi Nix, đăng nhập lại để Hyprland nhận
+`HYPR_CONFIG_DIR`, `HYPR_TERMINAL`, `HYPR_FILE_MANAGER` và `HYPR_BROWSER`.
+Phiên cũ dùng giá trị dự phòng nếu thiếu biến. File Lua và QML vẫn liên kết
+trực tiếp tới dots, nên có thể sửa và reload mà không cần build lại.

@@ -27,14 +27,11 @@ git status
 nixosctl update
 ```
 
-Lệnh chỉ nên:
+Lệnh kiểm tra các file Git đang theo dõi, cập nhật flake.lock và chạy nix flake check.
+Nếu cập nhật hoặc kiểm tra thất bại, lệnh khôi phục lock file trước đó.
 
-1. Kiểm tra Git sạch.
-2. Cập nhật `flake.lock`.
-3. Chạy `nix flake check`.
-4. Build host.
-5. Hiển thị `nvd diff`.
-6. Dừng lại, không tự động switch.
+Chạy `nixosctl diff` để build cấu hình hiện tại và so sánh với hệ thống đang chạy.
+Lệnh dùng đường dẫn do Nix trả về, giữ nguyên symlink `result` và không kích hoạt hệ thống.
 
 Sau đó:
 
@@ -97,4 +94,17 @@ home.stateVersion
 [ ] Không có unit lỗi
 [ ] Switch thành công
 [ ] flake.lock đã commit
+```
+
+## Kiểm tra định kỳ
+
+Timer nixos-update-check chạy bằng tài khoản sở hữu repository (jj).
+Khi có thay đổi đã stage hoặc chưa stage ở file được Git theo dõi, tác vụ
+ghi log bỏ qua. Lỗi đọc Git, cập nhật hoặc build khiến service thất bại.
+Tác vụ chỉ giải nén HEAD vào thư mục tạm, cập nhật và build tại đó.
+File chưa được Git theo dõi không tham gia kiểm tra.
+
+```sh
+systemctl status nixos-update-check.timer
+journalctl -u nixos-update-check.service -n 40 --no-pager
 ```

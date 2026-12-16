@@ -1,4 +1,5 @@
 { config
+, repoPaths
 , lib
 , pkgs
 , inputs
@@ -21,6 +22,6 @@ in
     ];
 
     xdg.configFile."quickshell".source =
-      config.lib.file.mkOutOfStoreSymlink "/etc/nixos/dots/quickshell";
+      config.lib.file.mkOutOfStoreSymlink "${repoPaths.dots}/quickshell";
   };
 }

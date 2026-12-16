@@ -13,8 +13,13 @@ in
 
     flakeDirectory = lib.mkOption {
       type = lib.types.str;
-      default = "/etc/nixos";
+      default = config.my.paths.repository;
       description = "Directory containing the system flake.";
+    };
+
+    checkUser = lib.mkOption {
+      type = lib.types.str;
+      description = "Repository owner used for scheduled update checks.";
     };
 
     autoUpdateCheck = lib.mkOption {
@@ -46,7 +51,7 @@ in
 
         serviceConfig = {
           Type = "oneshot";
-          User = "root";
+          User = cfg.checkUser;
           PrivateTmp = true;
           Nice = 10;
           IOSchedulingClass = "idle";
@@ -55,6 +60,7 @@ in
         path = with pkgs; [
           coreutils
           git
+          gnutar
           nix
         ];
 
@@ -64,9 +70,12 @@ in
           source_dir=${lib.escapeShellArg cfg.flakeDirectory}
           host=${lib.escapeShellArg config.networking.hostName}
 
-          if ! git -C "$source_dir" diff --quiet \
-            || ! git -C "$source_dir" diff --cached --quiet; then
-            echo "Live configuration tree is dirty; skipping update check."
+          changes=$(git --no-optional-locks -C "$source_dir" status --porcelain=v1 --untracked-files=no) || {
+            echo "Cannot inspect Git repository at $source_dir; update check failed." >&2
+            exit 1
+          }
+          if [[ -n "$changes" ]]; then
+            echo "Skipping update check: tracked files have uncommitted changes."
             exit 0
           fi
 
@@ -78,8 +87,7 @@ in
 
           trap cleanup EXIT
 
-          cp -a "$source_dir/." "$work_dir/"
-          chmod -R u+w "$work_dir"
+          git -C "$source_dir" archive HEAD | tar -x -C "$work_dir"
 
           cd "$work_dir"
 

@@ -59,27 +59,23 @@
         inherit inputs;
       };
 
+      hosts = {
+        j4n9-boxes.users = [ ./users/jj ];
+        j4n9-proxmox.users = [ ./users/jj ];
+      };
+      referenceHosts = [ "j4n9-hplaptop" ];
+
       treefmtEval = treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
     in
     {
       formatter.${system} = treefmtEval.config.build.wrapper;
 
-      checks.${system} = {
-        formatting = treefmtEval.config.build.check self;
+      checks.${system} = import ./lib/checks.nix {
+        inherit pkgs self treefmtEval hosts referenceHosts;
       };
 
-      nixosConfigurations = {
-	j4n9-proxmox = mkHost {
-          hostname = "j4n9-proxmox";
-          inherit system;
-
-          users = [
-            ./users/jj
-          ];
-
-          extraModules = [
-          ];
-        };
-      };
+      nixosConfigurations = builtins.mapAttrs
+        (hostname: settings: mkHost ({ inherit system; } // settings // { inherit hostname; }))
+        hosts;
     };
 }

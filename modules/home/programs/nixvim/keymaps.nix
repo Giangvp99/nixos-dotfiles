@@ -1,4 +1,5 @@
 { config
+, repoPaths
 , lib
 , ...
 }:
@@ -180,7 +181,7 @@ in
       {
         mode = "n";
         key = "<leader>nc";
-        action = "<cmd>edit /etc/nixos/flake.nix<cr>";
+        action = "<cmd>edit ${repoPaths.repository}/flake.nix<cr>";
         options = silent // {
           desc = "Mở flake.nix";
         };

@@ -6,36 +6,24 @@ import "../popups" as Popups
 
 Components.IconButton {
     id: root
+    property bool compact: false
 
     icon: ""
 
     text:
         Qt.formatDateTime(
             clock.date,
-            "ddd dd-MM"
+            root.compact ? "dd-MM" : "ddd dd-MM"
         )
 
-    /*
-     * Đồng bộ kích thước / padding với Audio.
-     */
-    implicitHeight: 28
-    horizontalPadding: 10
-    spacing: 6
-
-    /*
-     * Luôn có background surface.
-     */
-    active: true
+    active: popup.visible
 
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
 
-    onClicked: {
-        popup.visible =
-            !popup.visible
-    }
+    onClicked: popup.toggle()
 
     Popups.CalendarPopup {
         id: popup

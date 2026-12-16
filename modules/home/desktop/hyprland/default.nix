@@ -1,4 +1,6 @@
-{ lib
+{ config
+, repoPaths
+, lib
 , ...
 }:
 
@@ -6,7 +8,6 @@
   imports = [
     ./packages.nix
     ./session.nix
-    #    ./waybar.nix
     ./hyprlock.nix
     ./hypridle.nix
     ./hyprpaper.nix
@@ -38,8 +39,8 @@
     };
   };
 
-  # config = lib.mkIf cfg.enable {
-  # xdg.configFile."hypr/hyprland.lua".source =
-  #  ./config/hyprland.lua;
-  # };
+  config = lib.mkIf config.my.desktop.hyprland.enable {
+    xdg.configFile."hypr/hyprland.lua".source =
+      config.lib.file.mkOutOfStoreSymlink "${repoPaths.dots}/hypr/hyprland.lua";
+  };
 }

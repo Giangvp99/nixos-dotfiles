@@ -4,11 +4,11 @@
 
 ```bash
 cd /etc/nixos
-mkdir -p users/<username>
+mkdir -p users/newuser
 ```
 
 ```text
-users/<username>/
+users/newuser/
 ├── default.nix
 └── home.nix
 ```
@@ -23,7 +23,7 @@ users/<username>/
 }:
 
 {
-  users.users.<username> = {
+  users.users.newuser = {
     isNormalUser = true;
     description = "<tên-hiển-thị>";
     extraGroups = [
@@ -34,7 +34,7 @@ users/<username>/
     createHome = true;
   };
 
-  home-manager.users.<username> = {
+  home-manager.users.newuser = {
     imports = [
       ./home.nix
     ];
@@ -45,7 +45,7 @@ users/<username>/
 Với Plasma Manager:
 
 ```nix
-home-manager.users.<username>.imports = [
+home-manager.users.newuser.imports = [
   inputs.plasma-manager.homeModules.plasma-manager
   ./home.nix
 ];
@@ -64,8 +64,8 @@ Không import Plasma Manager ở cấp NixOS.
   ];
 
   home = {
-    username = "<username>";
-    homeDirectory = "/home/<username>";
+    username = "newuser";
+    homeDirectory = "/home/newuser";
     stateVersion = "26.05";
   };
 }
@@ -77,11 +77,11 @@ Thông tin cá nhân như Git name và email đặt trong `home.nix`, không đ�
 
 ```nix
 hosts = {
-  j4n9-hplaptop = {
+  j4n9-boxes = {
     system = "x86_64-linux";
     users = [
-      ./users/ntgiang
-      ./users/<username>
+      ./users/jj
+      ./users/newuser
     ];
   };
 };
@@ -99,16 +99,16 @@ nixosctl test
 ```
 
 ```bash
-nix eval   .#nixosConfigurations.j4n9-hplaptop.config.users.users.<username>.isNormalUser
+nix eval   .#nixosConfigurations.j4n9-boxes.config.users.users.newuser.isNormalUser
 
-nix eval   .#nixosConfigurations.j4n9-hplaptop.config.home-manager.users.<username>.home.username
+nix eval   .#nixosConfigurations.j4n9-boxes.config.home-manager.users.newuser.home.username
 ```
 
 Sau khi switch:
 
 ```bash
-getent passwd <username>
-systemctl status home-manager-<username>.service --no-pager
+getent passwd newuser
+systemctl status home-manager-newuser.service --no-pager
 ```
 
 ## Checklist

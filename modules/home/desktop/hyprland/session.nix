@@ -1,4 +1,5 @@
 { config
+, repoPaths
 , lib
 , pkgs
 , ...
@@ -38,6 +39,10 @@ in
     };
 
     home.sessionVariables = {
+      HYPR_CONFIG_DIR = "${repoPaths.dots}/hypr";
+      HYPR_TERMINAL = cfg.terminal;
+      HYPR_FILE_MANAGER = cfg.fileManager;
+      HYPR_BROWSER = cfg.browser;
       NIXOS_OZONE_WL = "1";
 
       MOZ_ENABLE_WAYLAND = "1";

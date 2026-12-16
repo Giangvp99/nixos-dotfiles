@@ -20,26 +20,13 @@ in
       adwaita-icon-theme
       papirus-icon-theme
 
-      # Thanh trạng thái và launcher
+      # Thanh trạng thái dự phòng
       waybar
-      fuzzel
-
-      # Hệ sinh thái Hyprland
-      hyprlock
-      hypridle
-      hyprpaper
-
-      # Thông báo
-      mako
 
       # Ảnh chụp màn hình
       grim
       slurp
       swappy
-
-      # Clipboard
-      wl-clipboard
-      cliphist
 
       # Điều khiển laptop
       brightnessctl

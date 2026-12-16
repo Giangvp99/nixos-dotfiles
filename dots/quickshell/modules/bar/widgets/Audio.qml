@@ -1,87 +1,45 @@
 import QtQuick
-import QtQuick.Layouts
-
 import "../../../config" as Config
 import "../../../components" as Components
 import "../../../services" as Services
+import "../popups" as Popups
 
-Components.Surface {
+Components.FixedStatusButton {
     id: root
-
-    visible:
-        Services.AudioService.available
-
-    implicitWidth:
-        content.implicitWidth + 16
-
-    implicitHeight: 28
-
-    color:
-        mouseArea.containsMouse
-        ? Config.Theme.surfaceHover
-        : Config.Theme.surface
-
-    RowLayout {
-        id: content
-
-        anchors.centerIn: parent
-
-        spacing: 6
-
-        Components.StyledText {
-            text: root.volumeIcon
-
-            color:
-                Services.AudioService.muted
-                ? Config.Theme.subtext
-                : Config.Theme.text
-
-            font.pixelSize:
-                Config.Theme.fontLarge
-        }
-
-        Components.StyledText {
-            text:
-                Services.AudioService.muted
-                ? "Mute"
-                : Services.AudioService.volumePercent + "%"
-
-            color:
-                Services.AudioService.muted
-                ? Config.Theme.subtext
-                : Config.Theme.text
-        }
+    cellWidth: Config.Config.audioStatusWidth
+    spacing: Config.Theme.controlSpacing
+    objectName: "barAudio"
+    property var audioService: Services.AudioService
+    readonly property alias detailsPopup: popup
+    doubleClickEnabled: true
+    active: popup.visible
+    Accessible.name: "Volume " + text + ". Click for audio settings; double-click to mute."
+    Popups.AudioPopup {
+        id: popup
+        anchorItem: root
+        audioService: root.audioService
     }
-
-    MouseArea {
-        id: mouseArea
-
-        anchors.fill: parent
-
-        hoverEnabled: true
-
-        cursorShape: Qt.PointingHandCursor
-
-        onClicked:
-            Services.AudioService.toggleMute()
-
-        onWheel: event => {
-            if (event.angleDelta.y > 0)
-                Services.AudioService.increaseVolume()
-            else if (event.angleDelta.y < 0)
-                Services.AudioService.decreaseVolume()
-        }
+    visible: audioService.available
+    icon: volumeIcon
+    text: audioService.muted ? "Mute" : audioService.volumePercent + "%"
+    foreground: audioService.muted ? Config.Theme.subtext : Config.Theme.controlForeground
+    wheelEnabled: true
+    onClicked: popup.toggle()
+    onDoubleClicked: audioService.toggleMute()
+    onScrolled: delta => {
+        if (delta > 0) audioService.increaseVolume()
+        else if (delta < 0) audioService.decreaseVolume()
     }
 
     readonly property string volumeIcon: {
-        if (!Services.AudioService.available)
+        if (!audioService.available)
             return "󰖁"
 
-        if (Services.AudioService.muted)
+        if (audioService.muted)
             return "󰖁"
 
         const volume =
-            Services.AudioService.volume
+            audioService.volume
 
         if (volume <= 0.0)
             return "󰖁"
@@ -95,10 +53,4 @@ Components.Surface {
         return "󰕾"
     }
 
-    Behavior on color {
-        ColorAnimation {
-            duration:
-                Config.Animations.fast
-        }
-    }
 }
