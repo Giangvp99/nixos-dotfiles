@@ -31,8 +31,15 @@ QtObject {
     }
     function appendHistory(series, value, now) {
         if (!Number.isFinite(value) || value<0 || value>100) value=null
-        return series.filter(point=>point.at<now && point.at>=now-historyWindowMs)
-            .concat([{at:now,value:value}]).slice(-historyLimit)
+        // Restored and appended series are sorted. Retain only the valid range.
+        let end = series.length
+        while (end && series[end - 1].at >= now) --end
+        let start = Math.max(0, end - historyLimit + 1)
+        const cutoff = now - historyWindowMs
+        while (start < end && series[start].at < cutoff) ++start
+        const next = series.slice(start, end)
+        next.push({at:now, value:value})
+        return next
     }
     function acceptMemory(text) {
         memory=Metrics.memory(text)
@@ -96,7 +103,8 @@ QtObject {
             const file = sensorViews.objectAt(i)
             if (file && file.valid) values.push(file.celsius)
         }
-        temperatures = values
+        if (values.length !== temperatures.length || values.some((v, i) => v !== temperatures[i]))
+            temperatures = values
     }
     readonly property FileView cpuFile: FileView {
         path: "/proc/stat"; preload: Config.Config.showResourceUsage; printErrors: false
@@ -115,7 +123,7 @@ QtObject {
         }
     }
     readonly property FileView routeFile: FileView {
-        path: "/proc/net/route"; preload: Config.Config.showNetworkSpeed; printErrors: false
+        path: "/proc/net/route"; preload: Config.Config.showNetworkSpeed && !Config.Config.networkRateInterface; printErrors: false
         onLoaded: root.routeInterface = Metrics.defaultInterface(text())
         onLoadFailed: root.routeInterface = ""
     }
@@ -145,9 +153,9 @@ QtObject {
                 const value = Metrics.temperature(text())
                 valid = value !== null
                 celsius = value === null ? 0 : value
-                root.refreshTemperatures()
+                Qt.callLater(root.refreshTemperatures)
             }
-            onLoadFailed: { valid = false; root.refreshTemperatures() }
+            onLoadFailed: { valid = false; Qt.callLater(root.refreshTemperatures) }
         }
     }
     readonly property Timer temperatureSampler: Timer {
@@ -160,6 +168,11 @@ QtObject {
                 if (file) file.reload()
             }
         }
+    }
+    property int emptyScans: 0
+    function acceptSensors(found) {
+        emptyScans = found.length ? 0 : Math.min(3, emptyScans + 1)
+        if (JSON.stringify(found) !== JSON.stringify(sensorRecords)) sensorRecords = found
     }
     readonly property Process discovery: Process {
         // Literal script; no configured value is interpolated into shell code.
@@ -181,13 +194,12 @@ for base in /sys/class/thermal/thermal_zone*; do
 done`]
         stdout: StdioCollector {
             onStreamFinished: {
-                const found = Metrics.sensors(text)
-                if (JSON.stringify(found) !== JSON.stringify(root.sensorRecords)) root.sensorRecords = found
+                root.acceptSensors(Metrics.sensors(text))
             }
         }
     }
     readonly property Timer discoverySampler: Timer {
-        interval: 60000
+        interval: root.emptyScans < 2 ? 60000 : root.emptyScans === 2 ? 120000 : 300000
         repeat: true
         running: Config.Config.showTemperature && !Config.Config.temperatureSensorPaths.length
         onTriggered: if (!discovery.running) discovery.running = true

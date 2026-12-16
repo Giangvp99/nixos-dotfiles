@@ -1,5 +1,4 @@
 { inputs
-, config
 , ...
 }:
 {
@@ -8,8 +7,9 @@
 
     ../../profiles/home/common.nix
     ../../profiles/home/hyprland.nix
+    ../../profiles/home/desktop.nix
 
-    ../../modules/home/programs/brave.nix
+    ../../modules/home/programs/codex.nix
   ];
 
   home = {
@@ -23,11 +23,5 @@
     email = "truonggiangvp99@gmail.com";
   };
 
-  my.programs.brave = {
-    enable = true;
-    defaultBrowser = true;
-  };
-
-  xdg.configFile."hypr/hyprland.lua".source =
-    config.lib.file.mkOutOfStoreSymlink "/etc/nixos/dots/hypr/hyprland.lua";
+  my.programs.codex.enable = true;
 }

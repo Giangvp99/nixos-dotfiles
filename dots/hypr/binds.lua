@@ -1,10 +1,9 @@
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 local returnKey = "Return"
 
-local terminal = "kitty"
-local fileManager = "dolphin"
--- local menu = "fuzzel"
-local browser = "brave"
+local terminal = os.getenv("HYPR_TERMINAL") or "kitty"
+local fileManager = os.getenv("HYPR_FILE_MANAGER") or "dolphin"
+local browser = os.getenv("HYPR_BROWSER") or "brave"
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + SHIFT + " .. returnKey, hl.dsp.exec_cmd(terminal), { description = "Open terminal" })

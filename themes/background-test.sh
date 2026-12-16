@@ -1,9 +1,11 @@
 #!/bin/sh
-for i in $(ls -d */);
-do
-  if curl --output /dev/null --silent --head --fail $(cat $i/default.nix | grep "backgroundUrl" | cut -d'"' -f 2); then
-    echo "$i background successfully downloads";
+cd "$(dirname "$0")" || exit 1
+for dir in ./*/; do
+  [ -f "${dir}default.nix" ] || continue
+  url=$(sed -n 's/^[[:space:]]*backgroundUrl = "\([^"]*\)";.*/\1/p' "${dir}default.nix")
+  if curl --output /dev/null --silent --head --fail -- "$url"; then
+    printf '%s background successfully downloads\n' "$dir"
   else
-    echo -e "\033[0;31m$i background download fails\033[0m"
-fi
+    printf '\033[0;31m%s background download fails\033[0m\n' "$dir"
+  fi
 done

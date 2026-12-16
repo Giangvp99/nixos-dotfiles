@@ -44,7 +44,9 @@ SystemMonitor là singleton chung, không tạo sampler riêng cho từng widget
   xác tuyệt đối. Đổi interface, counter reset, clock lùi hoặc gap quá dài sẽ bỏ
   delta cũ; mẫu đầu/chưa sẵn sàng chưa hiện widget; tốc độ thực bằng 0 B/s vẫn hiện.
 - Nhiệt độ: FileView sysfs mỗi 5 giây; một shell script literal tìm cảm biến khi
-  khởi tạo và mỗi 60 giây để nhận hotplug. Shell chỉ dùng builtin đọc tên/label,
+  khởi tạo. Khi có cảm biến, dò lại mỗi 60 giây. Khi liên tiếp không tìm thấy,
+  chờ 60, 120 rồi 300 giây giữa các lần dò. Khi tìm thấy, quay lại 60 giây.
+  Shell chỉ dùng builtin đọc tên/label,
   không dùng sensors/python/awk hay chèn giá trị config vào lệnh.
 - Ưu tiên coretemp/k10temp/zenpower/cpu/x86_pkg_temp, rồi package/Tctl/Tdie nếu
   có label tương ứng; lấy max của các cảm biến được chọn. Fallback generic

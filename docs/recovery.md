@@ -1,5 +1,12 @@
 # Khôi phục hệ thống
 
+## Chọn cách khôi phục
+
+Rollback generation khôi phục hệ thống NixOS. Git khôi phục nội dung đã commit.
+Các file dots liên kết trực tiếp không quay lại theo generation. Trên Boxes,
+dùng [Restic](backup.md) để lấy lại cả thay đổi chưa commit đã có trong snapshot.
+Nếu repository bị mất, phục hồi từ snapshot trước khi chạy lệnh Git.
+
 ## Thứ tự ưu tiên
 
 1. Khởi động lại sau `nixos-rebuild test`.
@@ -49,10 +56,12 @@ git switch --detach <commit-or-tag>
 
 Sau đó:
 
+Kiểm tra `nix eval --json .#nixosConfigurations --apply builtins.attrNames` tại commit đã chọn. Chỉ tiếp tục khi danh sách chứa đúng tên máy từ `hostname`. Không dùng cấu hình máy ảo cho laptop.
+
 ```bash
-sudo nixos-rebuild build --flake /etc/nixos#j4n9-hplaptop
-sudo nixos-rebuild test --flake /etc/nixos#j4n9-hplaptop
-sudo nixos-rebuild switch --flake /etc/nixos#j4n9-hplaptop
+sudo nixos-rebuild build --flake /etc/nixos#"$(hostname)"
+sudo nixos-rebuild test --flake /etc/nixos#"$(hostname)"
+sudo nixos-rebuild switch --flake /etc/nixos#"$(hostname)"
 ```
 
 Quay lại nhánh:
@@ -64,8 +73,8 @@ git switch <branch-name>
 ## Home Manager activation lỗi
 
 ```bash
-systemctl status home-manager-ntgiang.service --no-pager
-journalctl -u home-manager-ntgiang.service -b --no-pager
+systemctl status home-manager-jj.service --no-pager
+journalctl -u home-manager-jj.service -b --no-pager
 ```
 
 Nếu file hiện có sẽ bị ghi đè, sao lưu và di chuyển file đó rồi chạy lại test. Không dùng `force = true` khi chưa hiểu nguồn gốc file.

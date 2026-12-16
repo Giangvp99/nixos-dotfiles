@@ -8,6 +8,7 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    home.packages = [ config.services.hypridle.package ];
     services.hypridle = {
       enable = true;
 

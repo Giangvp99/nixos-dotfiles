@@ -23,6 +23,15 @@ inputs.nixpkgs.lib.nixosSystem {
 
   modules = [
     ../hosts/${hostname}
+    ({ config, ... }: {
+      home-manager.extraSpecialArgs.repoPaths = config.my.paths;
+      assertions = [
+        {
+          assertion = config.networking.hostName == hostname;
+          message = "networking.hostName must match the flake host ${hostname}";
+        }
+      ];
+    })
 
     inputs.home-manager.nixosModules.home-manager
     inputs.sops-nix.nixosModules.sops

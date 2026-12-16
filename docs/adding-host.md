@@ -4,13 +4,13 @@
 
 ```bash
 cd /etc/nixos
-mkdir -p hosts/<hostname>
+mkdir -p hosts/my-host
 ```
 
 Cấu trúc tối thiểu:
 
 ```text
-hosts/<hostname>/
+hosts/my-host/
 ├── default.nix
 └── hardware.nix
 ```
@@ -20,7 +20,7 @@ hosts/<hostname>/
 Thực hiện trên chính máy mới:
 
 ```bash
-sudo nixos-generate-config --show-hardware-config   > /etc/nixos/hosts/<hostname>/hardware.nix
+sudo nixos-generate-config --show-hardware-config   > /etc/nixos/hosts/my-host/hardware.nix
 ```
 
 Không sao chép `hardware.nix` từ máy khác.
@@ -34,7 +34,7 @@ Không sao chép `hardware.nix` từ máy khác.
     ../../profiles/nixos/common.nix
   ];
 
-  networking.hostName = "<hostname>";
+  networking.hostName = "my-host";
   system.stateVersion = "<state-version-ban-đầu>";
 }
 ```
@@ -50,7 +50,7 @@ Laptop Plasma:
     ../../profiles/nixos/plasma.nix
   ];
 
-  networking.hostName = "<hostname>";
+  networking.hostName = "my-host";
   system.stateVersion = "26.05";
 }
 ```
@@ -59,31 +59,33 @@ Laptop Plasma:
 
 ```nix
 hosts = {
-  <hostname> = {
+  my-host = {
     system = "x86_64-linux";
     users = [
-      ./users/ntgiang
+      ./users/jj
     ];
   };
 };
 ```
 
-Host phải được khai báo tường minh, không tự quét `hosts/`.
+Thêm mục vào `hosts` trong flake.nix. Tên mục, thư mục và `networking.hostName` phải trùng nhau. Máy chỉ để tham khảo thuộc `referenceHosts`. Mỗi thư mục chỉ thuộc một danh sách.
 
 ## 5. Kiểm tra
 
 ```bash
-nix flake show
+git add hosts/my-host
+nix flake check --no-write-lock-file
+nix eval --json .#nixosConfigurations --apply builtins.attrNames
 
-nix eval   .#nixosConfigurations.<hostname>.config.networking.hostName
+nix eval   .#nixosConfigurations.my-host.config.networking.hostName
 
-nix build   .#nixosConfigurations.<hostname>.config.system.build.toplevel
+nix build   .#nixosConfigurations.my-host.config.system.build.toplevel
 ```
 
 Trên máy đích:
 
 ```bash
-sudo nixos-rebuild test --flake /etc/nixos#<hostname>
+sudo nixos-rebuild test --flake /etc/nixos#my-host
 systemctl --failed
 systemctl --user --failed
 journalctl -p 3 -b --no-pager
@@ -92,7 +94,7 @@ journalctl -p 3 -b --no-pager
 Sau khi ổn:
 
 ```bash
-sudo nixos-rebuild switch --flake /etc/nixos#<hostname>
+sudo nixos-rebuild switch --flake /etc/nixos#my-host
 ```
 
 ## Checklist
@@ -103,6 +105,6 @@ sudo nixos-rebuild switch --flake /etc/nixos#<hostname>
 [ ] Không chứa cấu hình ứng dụng người dùng
 [ ] Có system.stateVersion
 [ ] Được khai báo tường minh trong flake
-[ ] Xuất hiện trong flake checks
+[ ] Có trong nixosConfigurations và qua kiểm tra host-registry
 [ ] Build và test thành công
 ```

@@ -6,6 +6,44 @@
 
 let
   cfg = config.my.services.scripts;
+  backup = config.my.services.backup;
+  backupTool = pkgs.writeShellApplication {
+    name = "nixos-backup";
+    runtimeInputs = [ pkgs.restic pkgs.coreutils pkgs.util-linux ];
+    text = ''
+      umask 077
+      export RESTIC_REPOSITORY=${lib.escapeShellArg backup.restic.repository}
+      export RESTIC_PASSWORD_FILE=${lib.escapeShellArg backup.restic.passwordFile}
+      case "$1" in
+        backup-init)
+          dir=$(dirname "$RESTIC_PASSWORD_FILE")
+          install -d -m 0700 "$dir"
+          exec 9<"$dir"
+          flock -x 9
+          if [[ -e "$RESTIC_REPOSITORY" || -L "$RESTIC_REPOSITORY" ]]; then
+            [[ -s "$RESTIC_PASSWORD_FILE" ]] || { echo "Missing password. Recover it from offline storage." >&2; exit 1; }
+            restic snapshots
+            exit 0
+          fi
+          if [[ ! -e "$RESTIC_PASSWORD_FILE" ]]; then
+            (set -C; head -c 48 /dev/urandom | base64 > "$RESTIC_PASSWORD_FILE")
+          fi
+          [[ -s "$RESTIC_PASSWORD_FILE" ]] || { echo "Empty password file" >&2; exit 1; }
+          chmod 0600 "$RESTIC_PASSWORD_FILE"
+          restic init
+          ;;
+        backup-list) restic snapshots ;;
+        backup-check) restic check ;;
+        backup-restore)
+          [[ $# == 2 && $2 =~ ^(latest|[0-9a-f]{8,64})$ ]] || { echo "Expected latest or snapshot ID" >&2; exit 1; }
+          target=$(mktemp -d /var/tmp/nixos-restore.XXXXXXXX)
+          echo "Restore directory: $target"
+          restic restore "$2" --verify --target "$target"
+          ;;
+        *) exit 1 ;;
+      esac
+    '';
+  };
 
   nixosctl = pkgs.writeShellApplication {
     name = "nixosctl";
@@ -31,7 +69,9 @@ let
             require_clean_tree() {
               cd "$flake"
 
-              if ! git diff --quiet || ! git diff --cached --quiet; then
+              local changes
+              changes=$(git --no-optional-locks status --porcelain=v1 --untracked-files=no)
+              if [[ -n "$changes" ]]; then
                 echo "Configuration tree contains uncommitted changes."
                 echo "Review them with: git status && git diff"
                 exit 1
@@ -46,6 +86,18 @@ let
             command="''${1:-}"
 
             case "$command" in
+              backup-init|backup|backup-list|backup-check|backup-restore)
+                ${if backup.enable && !backup.packagesOnly then ''
+                  if [[ "$command" == backup ]]; then
+                    sudo systemctl start restic-backups-nixos.service
+                  else
+                    sudo ${backupTool}/bin/nixos-backup "$@"
+                  fi
+                '' else ''
+                  echo "Manual backup is not configured on $host" >&2
+                  exit 1
+                ''}
+                ;;
               build)
                 cd "$flake"
 
@@ -98,12 +150,7 @@ let
                 ;;
 
               update)
-                cd "$flake"
-
-                if ! git diff --quiet || ! git diff --cached --quiet; then
-                  echo "Commit or discard current changes before updating."
-                  exit 1
-                fi
+                require_clean_tree
 
                 cp flake.lock flake.lock.before-update
 
@@ -130,12 +177,7 @@ let
                   exit 1
                 fi
 
-                cd "$flake"
-
-                if ! git diff --quiet || ! git diff --cached --quiet; then
-                  echo "Commit or discard current changes before updating."
-                  exit 1
-                fi
+                require_clean_tree
 
                 cp flake.lock flake.lock.before-update
 
@@ -160,12 +202,8 @@ let
 
               diff)
                 current=$(readlink -f /run/current-system)
-                candidate="$flake/result"
-
-                if [ ! -e "$candidate" ]; then
-                  echo "No ./result build found. Running build first."
-                  sudo nixos-rebuild build --flake "$flake#$host"
-                fi
+                candidate=$(nix build --no-link --print-out-paths --no-write-lock-file \
+                  "$flake#nixosConfigurations.$host.config.system.build.toplevel")
 
                 nvd diff "$current" "$candidate"
                 ;;
@@ -238,6 +276,8 @@ let
               *)
                 cat <<'EOF'
       Usage:
+        nixosctl backup-init | backup | backup-list | backup-check
+        nixosctl backup-restore <latest|snapshot-id>
         nixosctl build
         nixosctl test
         nixosctl switch
@@ -267,7 +307,7 @@ in
 
     flakeDirectory = lib.mkOption {
       type = lib.types.str;
-      default = "/etc/nixos";
+      default = config.my.paths.repository;
       description = "Directory containing the NixOS flake.";
     };
   };

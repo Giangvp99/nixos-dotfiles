@@ -1,3 +1,4 @@
+{ repoPaths, ... }:
 {
   imports = [
     ../../modules/home/core/xdg.nix
@@ -25,7 +26,7 @@
       git = {
         enable = true;
         extraSafeDirectories = [
-          "/etc/nixos"
+          repoPaths.repository
         ];
       };
 

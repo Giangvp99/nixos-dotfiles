@@ -1,7 +1,7 @@
 .pragma library
 
 function cpuCounters(text) {
-    const line = text.split("\n").find(line => /^cpu\s/.test(line))
+    const line = /^cpu[ \t].*/m.exec(text)?.[0]
     if (!line) return null
     // guest/guest_nice are already included in user/nice. Do not count them twice.
     const values = line.trim().split(/\s+/).slice(1, 9).map(Number)
@@ -19,7 +19,10 @@ function memory(text) {
     const values = {}
     for (const line of text.split("\n")) {
         const match = /^(MemTotal|MemAvailable):\s+(\d+)\s+kB/.exec(line)
-        if (match) values[match[1]] = Number(match[2]) * 1024
+        if (match) {
+            values[match[1]] = Number(match[2]) * 1024
+            if (values.MemTotal !== undefined && values.MemAvailable !== undefined) break
+        }
     }
     const total = values.MemTotal, available = values.MemAvailable
     if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(available)

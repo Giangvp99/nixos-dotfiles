@@ -1,0 +1,76 @@
+{
+  "host": "j4n9-boxes",
+  "units": "KiB, CPU % one core, times ms",
+  "live_windows": [
+    {
+      "Threads": 15.0,
+      "voluntary_ctxt_switches": 1035,
+      "nonvoluntary_ctxt_switches": 1371,
+      "Rss": 122696.0,
+      "Pss": 82314.0,
+      "Private_Dirty": 33328.0,
+      "fds": 55.0,
+      "cpu_mean": 1.255,
+      "cpu_p95": 2.989
+    },
+    {
+      "Threads": 15.0,
+      "voluntary_ctxt_switches": 1358,
+      "nonvoluntary_ctxt_switches": 2415,
+      "Rss": 122736.0,
+      "Pss": 76560.0,
+      "Private_Dirty": 33368.0,
+      "fds": 55.0,
+      "cpu_mean": 1.202,
+      "cpu_p95": 1.987
+    },
+    {
+      "Threads": 15.0,
+      "voluntary_ctxt_switches": 1365,
+      "nonvoluntary_ctxt_switches": 2454,
+      "Rss": 122676.0,
+      "Pss": 93348.0,
+      "Private_Dirty": 33308.0,
+      "fds": 55.0,
+      "cpu_mean": 1.22,
+      "cpu_p95": 1.993
+    }
+  ],
+  "samples": 90,
+  "discovery_starts": 3,
+  "cpu_points": 90,
+  "ram_points": 90,
+  "discovery_interval": 300000,
+  "search_total": 1171,
+  "search_p95": 32,
+  "history_total": 156,
+  "cycles": 100,
+  "private_dirty_near_cycles_25_50_75_100": [
+    47656,
+    38952,
+    39964,
+    40180
+  ],
+  "warm_reload": {
+    "Threads": 15.0,
+    "voluntary_ctxt_switches": 1346,
+    "nonvoluntary_ctxt_switches": 2263,
+    "Rss": 123280.0,
+    "Pss": 93952.0,
+    "Private_Dirty": 34232.0,
+    "fds": 55.0,
+    "cpu_mean": 1.172,
+    "cpu_p95": 1.993
+  },
+  "repeat_search_p95": [
+    33,
+    31,
+    32
+  ],
+  "repeat_history_total": [
+    106,
+    93,
+    99
+  ],
+  "paired_monitor_pss": 29903
+}

@@ -1,4 +1,5 @@
 { config
+, repoPaths
 , lib
 , pkgs
 , ...
@@ -6,8 +7,8 @@
 
 let
   cfg = config.my.desktop.hyprland;
-  waybarConfig = "/etc/nixos/dots/waybar/config.jsonc";
-  waybarStyle = "/etc/nixos/dots/waybar/style.css";
+  waybarConfig = "${repoPaths.dots}/waybar/config.jsonc";
+  waybarStyle = "${repoPaths.dots}/waybar/style.css";
 in
 {
   config = lib.mkIf cfg.enable {
@@ -36,7 +37,7 @@ in
           ${pkgs.inotify-tools}/bin/inotifywait \
             -m \
             -e close_write,move,create \
-            /etc/nixos/dots/waybar |
+            ${lib.escapeShellArg "${repoPaths.dots}/waybar"} |
           while read -r directory event file; do
             if [ "$file" = "config.jsonc" ]; then
               ${pkgs.procps}/bin/pkill -SIGUSR2 waybar

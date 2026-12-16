@@ -1,5 +1,6 @@
 {
   imports = [
+    ../../modules/nixos/core/paths.nix
     ../../modules/nixos/core/boot.nix
     ../../modules/nixos/core/journald.nix
     ../../modules/nixos/core/locale.nix
@@ -64,7 +65,7 @@
 
       maintenance = {
         enable = true;
-        flakeDirectory = "/etc/nixos";
+        checkUser = "jj";
         autoUpdateCheck = true;
         updateCheckCalendar = "Sun 10:00";
       };
@@ -73,7 +74,6 @@
 
       scripts = {
         enable = true;
-        flakeDirectory = "/etc/nixos";
       };
     };
     # virtualization.vmware.enable = true;

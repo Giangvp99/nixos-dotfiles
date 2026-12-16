@@ -5,12 +5,7 @@
   ];
 
   my.desktop = {
-    hyprland = {
-      enable = true;
-      terminal = "kitty";
-      fileManager = "dolphin";
-      browser = "brave";
-    };
+    hyprland.enable = true;
 
     quickshell.enable = true;
   };
