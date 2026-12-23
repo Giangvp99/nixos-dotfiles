@@ -16,7 +16,6 @@
 |---|---|---|
 | j4n9-boxes | Máy ảo GNOME Boxes | jj |
 | j4n9-proxmox | Máy ảo Proxmox | jj |
-| j4n9-hplaptop | Máy ổn định, giữ cấu hình cũ đến khi tích hợp lại | ntgiang |
+| j4n9-hplaptop | Laptop đầy đủ ứng dụng, Plasma và Hyprland | ntgiang |
 
 Xem danh sách máy có thể build bằng `nix eval --json .#nixosConfigurations --apply builtins.attrNames`.
-Flake hiện chưa build HP. Giữ checkout ổn định trên laptop và làm theo [quy trình chuyển đổi HP](git-workflow.md#hp).

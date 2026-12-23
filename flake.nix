@@ -61,9 +61,10 @@
 
       hosts = {
         j4n9-boxes.users = [ ./users/jj ];
+        j4n9-hplaptop.users = [ ./users/ntgiang ];
         j4n9-proxmox.users = [ ./users/jj ];
       };
-      referenceHosts = [ "j4n9-hplaptop" ];
+      referenceHosts = [ ];
 
       treefmtEval = treefmt-nix.lib.evalModule pkgs ./treefmt.nix;
     in

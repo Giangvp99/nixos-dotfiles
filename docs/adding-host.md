@@ -12,6 +12,7 @@ Cấu trúc tối thiểu:
 ```text
 hosts/my-host/
 ├── default.nix
+├── home.nix
 └── hardware.nix
 ```
 
@@ -31,9 +32,10 @@ Không sao chép `hardware.nix` từ máy khác.
 {
   imports = [
     ./hardware.nix
-    ../../profiles/nixos/common.nix
+    ../../profiles/nixos/base.nix
   ];
 
+  home-manager.users.jj.imports = [ ./home.nix ];
   networking.hostName = "my-host";
   system.stateVersion = "<state-version-ban-đầu>";
 }
@@ -45,15 +47,19 @@ Laptop Plasma:
 {
   imports = [
     ./hardware.nix
-    ../../profiles/nixos/common.nix
+    ../../profiles/nixos/base.nix
+    ../../profiles/nixos/desktop.nix
     ../../profiles/nixos/laptop.nix
     ../../profiles/nixos/plasma.nix
   ];
 
+  home-manager.users.jj.imports = [ ./home.nix ];
   networking.hostName = "my-host";
   system.stateVersion = "26.05";
 }
 ```
+
+Tạo `hosts/my-host/home.nix` theo mẫu Boxes. Chọn các profile Home Manager tại đây, chẳng hạn `base.nix`, `development.nix` và `vietnamese-input.nix`.
 
 ## 4. Khai báo trong flake
 

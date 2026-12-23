@@ -29,6 +29,14 @@ in
         ];
       };
     };
+    # Home Manager starts fcitx5-daemon.service with the graphical session.
+    xdg.configFile."autostart/org.fcitx.Fcitx5.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=Fcitx 5
+      Hidden=true
+    '';
+
     home.sessionVariables = {
       GTK_IM_MODULE = lib.mkForce "";
       QT_IM_MODULE = lib.mkForce "";

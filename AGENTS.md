@@ -2,8 +2,8 @@
 
 ## Project Structure
 
-`flake.nix` defines the buildable NixOS hosts, currently `j4n9-proxmox` and
-`j4n9-boxes`. The laptop is reference-only. Register each host directory once in `hosts` or `referenceHosts`.
+`flake.nix` defines the buildable NixOS hosts, currently `j4n9-proxmox`,
+`j4n9-boxes` and `j4n9-hplaptop`. Register each host directory once in `hosts` or `referenceHosts`.
 Keep machine-specific settings in `hosts/` and personal settings in `users/`.
 
 - Place reusable system services and hardware configuration in `modules/nixos/`.

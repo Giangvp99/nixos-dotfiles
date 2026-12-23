@@ -7,6 +7,9 @@ let
   cfg = config.my.desktop.hyprland;
 in
 {
+  options.my.desktop.hyprland.lockOnlyOnIdle =
+    lib.mkEnableOption "Lock idle sessions without dimming, powering off displays or suspending";
+
   config = lib.mkIf cfg.enable {
     home.packages = [ config.services.hypridle.package ];
     services.hypridle = {
@@ -25,7 +28,7 @@ in
           ignore_dbus_inhibit = false;
         };
 
-        listener = [
+        listener = lib.optionals (!cfg.lockOnlyOnIdle) [
           {
             timeout = 300;
             on-timeout =
@@ -34,11 +37,13 @@ in
             on-resume =
               "brightnessctl -r";
           }
+        ] ++ [
           {
             timeout = 600;
             on-timeout =
               "loginctl lock-session";
           }
+        ] ++ lib.optionals (!cfg.lockOnlyOnIdle) [
           {
             timeout = 660;
             on-timeout =
