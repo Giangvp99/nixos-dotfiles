@@ -4,23 +4,23 @@
 {
   imports = [
     ./hardware.nix
-
-    ../../profiles/nixos/common.nix
+    ../../profiles/nixos/base.nix
+    ../../profiles/nixos/desktop.nix
     ../../profiles/nixos/hyprland.nix
-
-    ../../modules/nixos/services/brave-policy.nix
+    ../../profiles/nixos/maintenance.nix
+    ../../profiles/nixos/backup.nix
+    ../../profiles/nixos/vm-guest.nix
+    ../../profiles/nixos/secrets.nix
+    ../../profiles/nixos/brave-policy.nix
   ];
+
+  my.core.nix.trustedUsers = [ "root" "jj" ];
+  my.services.maintenance.checkUser = "jj";
+  home-manager.users.jj.imports = [ ./home.nix ];
 
   networking.hostName = "j4n9-proxmox";
 
   system.stateVersion = "26.05";
-  services.spice-vdagentd.enable = true;
-
-  my = {
-    services = {
-      bravePolicy.enable = true;
-    };
-  };
 
   services.greetd = {
     enable = true;

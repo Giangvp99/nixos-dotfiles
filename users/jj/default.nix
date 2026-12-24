@@ -35,7 +35,6 @@
 
     users.jj = {
       imports = [
-        inputs.plasma-manager.homeModules.plasma-manager
         ./home.nix
       ];
     };

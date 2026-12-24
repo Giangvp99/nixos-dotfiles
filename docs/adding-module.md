@@ -114,3 +114,7 @@ nixosctl test
   Giữ dependency riêng của script trong runtimeInputs.
 - Dùng `config.my.paths.repository` trên NixOS và `repoPaths.dots` trong Home Manager
   cho các liên kết tới file có thể chỉnh trực tiếp.
+
+## Chọn thiết bị
+
+Bật module qua profile thuộc cùng lớp. Thêm profile hệ thống vào `hosts/<máy>/default.nix` hoặc profile Home Manager vào `hosts/<máy>/home.nix`. Ví dụ, thêm `../../profiles/home/vietnamese-input.nix` để dùng Unikey độc lập. Nếu thay đổi bộ ứng dụng dự kiến, cập nhật kiểm tra `profile-matrix` trong `lib/checks.nix`.

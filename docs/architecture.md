@@ -25,10 +25,8 @@ flake.nix
         ├── hardware.nix
         ├── profiles/nixos/*
         │   └── modules/nixos/*
-        └── users/<username>/default.nix
-            └── home.nix
-                └── profiles/home/*
-                    └── modules/home/*
+        ├── home.nix → profiles/home/* → modules/home/*
+        └── users/<username>/default.nix → users/<username>/home.nix
 ```
 
 ## Module
@@ -45,6 +43,8 @@ Chỉ tạo profile khi có vai trò thực tế hoặc một tổ hợp đượ
 
 ## Host
 
+`hosts/<hostname>/home.nix` chọn các profile Home Manager qua `home-manager.users.jj.imports`.
+
 Host chứa `hardware.nix`, hostname, profile được chọn, ngoại lệ riêng của máy và `system.stateVersion`.
 
 Host không chứa cấu hình chi tiết Git, VS Code, trình duyệt, shell hoặc danh sách package người dùng lớn.
@@ -53,7 +53,7 @@ Host không chứa cấu hình chi tiết Git, VS Code, trình duyệt, shell ho
 
 `users/<username>/default.nix` tạo tài khoản NixOS, gán nhóm, chọn shell và nối Home Manager.
 
-`users/<username>/home.nix` chọn Home profile, khai báo thông tin cá nhân và giữ `home.stateVersion`.
+`users/<username>/home.nix` khai báo thông tin cá nhân và giữ `home.stateVersion`.
 
 ## Ranh giới NixOS và Home Manager
 
@@ -65,7 +65,7 @@ Home Manager sở hữu ứng dụng người dùng, terminal, shell, Git, trìn
 
 ```text
 flake → lib → host → NixOS profile → NixOS module
-host → user → home → Home profile → Home module
+host → home.nix → Home profile → Home module
 ```
 
 ## Chiều phụ thuộc bị cấm

@@ -1,0 +1,45 @@
+{
+  imports = [
+    ../../modules/nixos/core/paths.nix
+    ../../modules/nixos/core/boot.nix
+    ../../modules/nixos/core/journald.nix
+    ../../modules/nixos/core/locale.nix
+    ../../modules/nixos/core/networking.nix
+    ../../modules/nixos/core/nix.nix
+    ../../modules/nixos/core/packages.nix
+
+    ../../modules/nixos/hardware/kernel.nix
+
+    ../../modules/nixos/security/firewall.nix
+    ../../modules/nixos/security/hardening.nix
+  ];
+
+  my = {
+    core = {
+      boot.enable = true;
+      journald.enable = true;
+      locale.enable = true;
+      networking.enable = true;
+      nix.enable = true;
+      packages.enable = true;
+    };
+
+    hardware.kernel = {
+      enable = true;
+      package = "stable";
+    };
+
+    security = {
+      firewall = {
+        enable = true;
+        allowSyncthing = false;
+      };
+
+      hardening = {
+        enable = true;
+        firejailFirefox = false;
+      };
+
+    };
+  };
+}

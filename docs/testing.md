@@ -13,6 +13,7 @@ Lệnh này không build toàn bộ hệ điều hành hoặc kích hoạt cấu
 |---|---|
 | formatting | treefmt, nixpkgs-fmt, deadnix, statix |
 | host-registry | Đối chiếu thư mục máy với hai danh sách trong flake |
+| profile-matrix | Kiểm tra bộ gõ, ứng dụng, desktop và dịch vụ theo từng máy |
 | lua-syntax | luac 5.4 kiểm tra từng file Lua |
 | hyprland-unit-tests | Mode Manager với API Hyprland giả lập |
 | qml-syntax | Qt 6 qmlformat đọc từng file QML, không ghi lại |

@@ -115,7 +115,4 @@ public:
 } // namespace fcitx
 
 
-FCITX_ADDON_FACTORY_V2(
-    status,
-    fcitx::StatusAddonFactory
-);
+FCITX_ADDON_FACTORY(fcitx::StatusAddonFactory);

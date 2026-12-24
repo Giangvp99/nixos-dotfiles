@@ -1,5 +1,7 @@
 # Quy trình Git từ Boxes đến laptop HP
 
+> Flake hiện đã đăng ký HP với `ntgiang`. Bỏ qua bước khôi phục tài khoản và đăng ký lại host khi dùng cấu hình này.
+
 Dùng một nhánh tích hợp lâu dài `main`. Mỗi tính năng có nhánh ngắn hạn.
 Máy phát triển có thể thay đổi. Laptop HP chạy **commit đã kiểm chứng**, được
 đánh dấu bằng tag. Không tự động kéo mọi thay đổi từ main về HP.

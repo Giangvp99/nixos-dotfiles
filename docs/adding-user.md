@@ -42,26 +42,12 @@ users/newuser/
 }
 ```
 
-Với Plasma Manager:
-
-```nix
-home-manager.users.newuser.imports = [
-  inputs.plasma-manager.homeModules.plasma-manager
-  ./home.nix
-];
-```
-
-Không import Plasma Manager ở cấp NixOS.
+Trong `hosts/<máy>/default.nix`, thêm `home-manager.users.newuser.imports = [ ./home.nix ];` nếu tài khoản dùng cùng bộ ứng dụng của máy. Profile `profiles/home/plasma.nix` đã import Plasma Manager.
 
 ## 3. Tạo Home Manager configuration
 
 ```nix
 {
-  imports = [
-    ../../profiles/home/common.nix
-    ../../profiles/home/desktop.nix
-    ../../profiles/home/plasma.nix
-  ];
 
   home = {
     username = "newuser";
